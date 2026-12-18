@@ -1,0 +1,164 @@
+{
+  "schema_version": "0.15",
+  "metadata": {
+    "created_at": "2026-11-19T11:20:40Z",
+    "tool": "flode 0.70.1"
+  },
+  "simulator": {
+    "t_end": 1.05,
+    "dt": 0.05,
+    "solver": "RK45",
+    "rtol": 1e-06,
+    "atol": 1e-09,
+    "dt_base": null
+  },
+  "blocks": [
+    {
+      "id": "sugar_rate_hz",
+      "type": "flode.blocks.sources.Constant",
+      "params": {
+        "value": 150.0
+      }
+    },
+    {
+      "id": "brain",
+      "type": "flode_ws.fly_brain.FlyBrain",
+      "params": {
+        "data_file": "data/flywire_783.npz",
+        "inputs": [
+          "sugar: bodyId=720575940624963786,720575940630233916,720575940637568838,720575940638202345,720575940617000768,720575940630797113,720575940632889389,720575940621754367,720575940621502051,720575940640649691,720575940639332736,720575940616885538,720575940639198653,720575940620900446,720575940617937543,720575940632425919,720575940633143833,720575940612670570,720575940628853239,720575940629176663,720575940611875570"
+        ],
+        "outputs": [
+          "sugar_grn: bodyId=720575940624963786,720575940630233916,720575940637568838,720575940638202345,720575940617000768,720575940630797113,720575940632889389,720575940621754367,720575940621502051,720575940640649691,720575940639332736,720575940616885538,720575940639198653,720575940620900446,720575940617937543,720575940632425919,720575940633143833,720575940612670570,720575940628853239,720575940629176663,720575940611875570",
+          "MN9: bodyId=720575940660219265"
+        ],
+        "input_mode": "rate",
+        "input_per_neuron": false,
+        "output_mode": "rate",
+        "output_per_neuron": false,
+        "lesion": [],
+        "runaway_warning": 0.01,
+        "sample_time": 0.05,
+        "w_syn": 0.275,
+        "inhibitory_nt": [
+          "gaba",
+          "glutamate",
+          "histamine"
+        ],
+        "neutral_nt": [
+          "unclear",
+          "unknown"
+        ],
+        "min_synapses": 1,
+        "poisson_weight": 250.0,
+        "v0": -52.0,
+        "v_reset": -52.0,
+        "v_threshold": -45.0,
+        "t_membrane": 20.0,
+        "tau_syn": 5.0,
+        "t_refractory": 2.2,
+        "t_delay": 1.8,
+        "dt_ms": 0.1,
+        "device": "auto",
+        "engine": "auto",
+        "seed": 0,
+        "neuron_model": "shiu2024",
+        "adapt_strength": 4.0,
+        "adapt_tau": 100.0,
+        "depression": 0.2,
+        "depression_tau": 200.0
+      }
+    },
+    {
+      "id": "scope",
+      "type": "flode.blocks.sinks.Scope",
+      "params": {
+        "n_inputs": 2,
+        "labels": [
+          "sugar GRN [Hz]",
+          "MN9 [Hz]"
+        ],
+        "buffer_mode": "ring",
+        "buffer_capacity": 100000
+      }
+    },
+    {
+      "id": "mn9_spikes",
+      "type": "flode.blocks.discrete.DiscreteIntegrator",
+      "params": {
+        "sample_time": 0.05,
+        "gain": 1.0,
+        "x0": 0.0
+      }
+    },
+    {
+      "id": "mn9_mean",
+      "type": "flode.blocks.sinks.Display",
+      "params": {
+        "n_inputs": 1,
+        "decimals": 3,
+        "labels": [
+          "MN9 spikes in the trial (= mean rate for 1 s)"
+        ]
+      }
+    }
+  ],
+  "connections": [
+    {
+      "src": "sugar_rate_hz",
+      "src_idx": 0,
+      "dst": "brain",
+      "dst_idx": 0
+    },
+    {
+      "src": "brain",
+      "src_idx": 0,
+      "dst": "scope",
+      "dst_idx": 0
+    },
+    {
+      "src": "brain",
+      "src_idx": 1,
+      "dst": "scope",
+      "dst_idx": 1
+    },
+    {
+      "src": "brain",
+      "src_idx": 1,
+      "dst": "mn9_spikes",
+      "dst_idx": 0
+    },
+    {
+      "src": "mn9_spikes",
+      "src_idx": 0,
+      "dst": "mn9_mean",
+      "dst_idx": 0
+    }
+  ],
+  "layout": {
+    "sugar_rate_hz": {
+      "x": 40.0,
+      "y": 160.0
+    },
+    "brain": {
+      "x": 220.0,
+      "y": 140.0,
+      "w": 180.0,
+      "h": 80.0
+    },
+    "scope": {
+      "x": 500.0,
+      "y": 100.0
+    },
+    "mn9_spikes": {
+      "x": 500.0,
+      "y": 240.0
+    },
+    "mn9_mean": {
+      "x": 660.0,
+      "y": 230.0,
+      "w": 200.0,
+      "h": 60.0
+    }
+  }
+}

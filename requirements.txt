@@ -1,0 +1,9 @@
+# flode with the Web GUI, the brain block and the data scripts
+flode>=0.70.1
+torch
+pyarrow
+numpy
+# optional: much faster GPU engine (engine=kernel)
+# cupy-cuda12x[ctk]
+# only for scripts/prepare_malecns.py
+# pandas
